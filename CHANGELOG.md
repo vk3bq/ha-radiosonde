@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-beta.6
+- Public tester documentation and original local integration brand icons.
+- Manual installation is the recommended test route until HACS installation has been verified.
+- No receiver runtime changes since beta.4.
+
 ## 0.3.0-beta.5
 - Auto-RX-first setup and documentation; Horus, ADS-B and combined map are explicitly optional independent entries.
 - Documented single-receiver configurations and incremental setup. No receiver runtime changes.

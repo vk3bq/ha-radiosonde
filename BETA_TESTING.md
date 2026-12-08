@@ -1,0 +1,30 @@
+# Public beta testing — 0.3.0-beta.6
+
+This independent VK3BQ integration is experimental. The primary test case is a running radiosonde_auto_rx receiver and a Home Assistant instance; Horus, ADS-B and a combined map are optional. Do not change your existing decoder installation or expose a receiver to the internet.
+
+## Install
+
+1. Make a Home Assistant backup. Prefer a test HA instance; don't remove any working receiver integrations. If you already have the experimental balloon_tracker domain, save the existing folder before replacing it.
+2. [Download the main branch ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip), extract it and copy only the `custom_components/balloon_tracker` directory to `/config/custom_components/balloon_tracker` (or your equivalent configuration directory). Verify manifest.json is inside that directory.
+3. Restart Home Assistant. Go to Settings > Devices & services > Add integration > Balloon Tracker by VK3BQ.
+4. Choose **Radiosonde Auto-RX**. Enter your actual local receiver web URL (for example http://autorx.local:5000). Both read-only endpoints should be reachable from HA. No active sonde is required.
+5. Inspect the new device and sensor values. Idle should be zero active sondes, not a connection error. For a geographic map install Map Feed Card separately; add a manual card using the actual map sensor entity ID (see README). A native markdown table is also provided.
+6. Optional: add another config entry for Horus, ADS-B or Combined map. Check aircraft discovery only if you want it. Horus uses a UDP socket; don't bind an existing listener's port.
+
+## What to report
+
+- HA Core version and installation type (HAOS, Container, etc.); receiver software version and source type.
+- Installation and setup success or failure, idle behaviour, live reception, map position/trail and telemetry, disappearance of stale targets.
+- Restart and unload behaviour, archive persistence, any errors when the receiver is temporarily unavailable.
+- Optional ADS-B: direct endpoint discovery, position and altitude units, combined feed duplicate handling; Horus: UDP receipt and payload expiry.
+- If possible test with one receiver only, then add others independently.
+
+Open a [GitHub issue](https://github.com/vk3bq/ha-radiosonde/issues/new) or comment on the beta feedback issue. Include anonymised relevant logs and a reproducible description. Do not include IPs, home coordinates, credentials, private config, or unredacted logs. A report that everything worked is useful too.
+
+## Remove / rollback
+
+Delete only the beta's config entries in Devices & services, remove its folder, and restart HA. If replacing an existing experimental copy, restore its saved folder. Do not delete working private integrations. Restore the HA backup if necessary.
+
+## Status
+
+Synthetic regression tests and Hassfest passed for beta.5. Actual HA runtime, receiver interoperability, mapping and HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
