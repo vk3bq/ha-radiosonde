@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-beta.4
+- Optional combined map config entry with an aircraft auto-discovery checkbox, using compatible local HA feeds rather than scanning the network.
+- Aircraft hex deduplication, stale/self-feed filtering and linked tracks. Six new synthetic tests.
+- Correct manifest key ordering for hassfest.
+
 ## 0.3.0-beta.3
 - Optional local ADS-B source with readsb/dump1090/tar1090 aircraft.json endpoint probing on the user-configured host.
 - Independent polling, altitude-banded aircraft markers, bounded trails, freshness checks and unit conversions.

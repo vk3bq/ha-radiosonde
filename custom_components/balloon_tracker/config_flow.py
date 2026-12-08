@@ -9,7 +9,7 @@ from .adsb_api import discover_endpoint
 class BalloonTrackerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
     async def async_step_user(self, user_input=None):
-        return self.async_show_menu(step_id='user', menu_options=['autorx','horus','adsb'])
+        return self.async_show_menu(step_id='user', menu_options=['autorx','horus','adsb','combined'])
     async def async_step_autorx(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -48,3 +48,12 @@ class BalloonTrackerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(title="Local ADS-B", data={"source": "adsb", "url": endpoint})
         return self.async_show_form(step_id="adsb", data_schema=vol.Schema({vol.Required("url"): str}), errors=errors)
+
+    async def async_step_combined(self, user_input=None):
+        if user_input is not None:
+            await self.async_set_unique_id("combined")
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(title="Combined airborne map", data={
+                "source": "combined", "include_aircraft": user_input["include_aircraft"]})
+        return self.async_show_form(step_id="combined", data_schema=vol.Schema({
+            vol.Required("include_aircraft", default=False): bool}))

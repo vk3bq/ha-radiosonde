@@ -12,6 +12,8 @@ filter:
         map_feed_version: 1
         feed_type: air
   exclude:
+    - attributes:
+        balloon_tracker_combined: true
     - state: unavailable
     - state: unknown
 show_empty: true

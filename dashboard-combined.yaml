@@ -1,0 +1,10 @@
+# Optional geographic display, using the single automatically combined feed.
+# Replace entity ID with the actual Combined map sensor assigned by HA.
+type: custom:map-feed-card
+title: Local airborne reception
+entities:
+  - entity: sensor.balloon_tracker_combined_map
+    labels: true
+map_height: 520
+list: true
+legend: true

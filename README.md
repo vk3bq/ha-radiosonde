@@ -1,8 +1,8 @@
 # Balloon Tracker by VK3BQ
 
-**Development beta 0.3.0-beta.3 — not an official Project Horus integration or an approved HACS default listing.**
+**Development beta 0.3.0-beta.4 — not an official Project Horus integration or an approved HACS default listing.**
 
-View locally received weather radiosondes and amateur high-altitude balloons in Home Assistant. One integration, three independently configurable sources. No cloud upload, SDR control or household-specific dependencies.
+View locally received weather radiosondes and amateur high-altitude balloons in Home Assistant. One integration, three independently configurable receiver types and an optional combined map. No cloud upload, SDR control or household-specific dependencies.
 
 ## Features
 
@@ -22,11 +22,15 @@ Back up Home Assistant. In HACS, open custom repositories, enter `https://github
 
 Use only on a trusted LAN. UDP is unauthenticated; never forward the port to the internet. Do not expose receiver HTTP endpoints. Receiver configuration and flight summaries stay local. No credentials are required.
 
+## Automatic discovery (optional)
+
+Add another Balloon Tracker config entry and select **Combined map (automatic feed discovery)**. Check **Automatically include compatible aircraft feeds** to include aircraft. Existing Map Feed v1 balloon sensors are picked up automatically, and aircraft are included when enabled (including other integrations and the built-in ADS-B receiver). The combined sensor refreshes every ten seconds; newly available compatible feeds are found without restart. No network scanning, no mandatory aircraft integration, no cloud requests. If no aircraft feed exists, the map still shows balloons. Add the optional local ADS-B receiver entry if you want to find common aircraft.json endpoints on a specific host. The combined map deduplicates aircraft with matching `aircraft:<hex>` IDs, preferring the newest position, and excludes its own output to avoid loops. Other identifier formats may still duplicate aircraft. Aircraft older than two minutes and balloons older than thirty minutes are excluded; source integrations can apply shorter cutoffs. Changing the checkbox currently requires removing and recreating only the combined map config entry. Existing receiver entries remain intact.
+
 ## Dashboard
 
 Native display: add the generated count and telemetry sensors to a standard Entities card. See `dashboard-native.yaml` for a simple payload table using the map feed data. Replace example IDs with your actual entity IDs. No extra dashboard package is required for this table.
 
-For geographic mapping and tracks, install [Map Feed Card](https://github.com/jesmak/map-feed-card) separately. See `dashboard-example.yaml` for optional discovery using [auto-entities](https://github.com/thomasloven/lovelace-auto-entities); it selects available air map feeds including compatible aircraft feeds, if already installed. Alternatively use a manual Map Feed Card and select the radiosonde and Horus map sensors. The built-in ADS-B source emits Map Feed v1 automatically. Other compatible air feeds may also be displayed; avoid selecting both an external feed and the built-in source for the same receiver, as cross-feed deduplication is not implemented. There is no bundled ADS-B decoder. Geographic mapping without Map Feed Card is not yet implemented.
+For a single combined geographic map, use `dashboard-combined.yaml` with the combined map entity. For geographic mapping and tracks, install [Map Feed Card](https://github.com/jesmak/map-feed-card) separately. See `dashboard-example.yaml` for optional discovery using [auto-entities](https://github.com/thomasloven/lovelace-auto-entities); it selects available air map feeds including compatible aircraft feeds, if already installed. Alternatively use a manual Map Feed Card and select the radiosonde and Horus map sensors. The built-in ADS-B source emits Map Feed v1 automatically. Other compatible air feeds may also be displayed; avoid selecting both an external feed and the built-in source for the same receiver, as cross-feed deduplication is not implemented. There is no bundled ADS-B decoder. Geographic mapping without Map Feed Card is not yet implemented.
 
 ## Operation and limitations
 

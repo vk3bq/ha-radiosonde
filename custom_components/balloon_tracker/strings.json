@@ -5,7 +5,8 @@
         "menu_options": {
           "autorx": "Radiosonde Auto-RX",
           "horus": "Horus UDP",
-          "adsb": "Local ADS-B aircraft (optional)"
+          "adsb": "Local ADS-B aircraft (optional)",
+          "combined": "Combined map (automatic feed discovery)"
         }
       },
       "autorx": {
@@ -26,6 +27,13 @@
         "description": "Enter a receiver web URL or its aircraft.json endpoint. Common paths on this host are checked automatically.",
         "data": {
           "url": "Receiver HTTP(S) URL"
+        }
+      },
+      "combined": {
+        "title": "Combined airborne map",
+        "description": "Automatically find compatible balloon feeds in Home Assistant. Optionally include existing aircraft feeds, including the local ADS-B source. No network scanning or additional aircraft integration required.",
+        "data": {
+          "include_aircraft": "Automatically include compatible aircraft feeds"
         }
       }
     },
