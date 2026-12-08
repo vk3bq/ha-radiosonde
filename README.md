@@ -1,8 +1,20 @@
 # Balloon Tracker by VK3BQ
 
-**Development beta 0.3.0-beta.4 — not an official Project Horus integration or an approved HACS default listing.**
+**Development beta 0.3.0-beta.5 — not an official Project Horus integration or an approved HACS default listing.**
 
-View locally received weather radiosondes and amateur high-altitude balloons in Home Assistant. One integration, three independently configurable receiver types and an optional combined map. No cloud upload, SDR control or household-specific dependencies.
+A Home Assistant integration primarily for local weather radiosonde tracking with radiosonde_auto_rx. Horus amateur high-altitude balloon reception and local ADS-B aircraft tracking are optional extensions. All three receiver types are independently configurable; none requires another. No cloud upload, SDR control or household-specific dependencies.
+
+## Which setup is right for you?
+
+| Your receiving station | Configure |
+| --- | --- |
+| Weather radiosondes only (typical) | Auto-RX only |
+| Amateur high-altitude balloons only | Horus only |
+| Aircraft only | Local ADS-B only |
+| Weather and amateur balloons | Auto-RX + Horus |
+| Enthusiast station tracking all three | Auto-RX + Horus + ADS-B |
+
+Start with one receiver entry. Add other entries whenever you want; the integration does not prompt for unused receivers, start a UDP listener or poll an aircraft endpoint unless the corresponding entry is configured. A combined map entry is optional, useful when you want to show several sources together or discover existing compatible HA feeds. No combined map is necessary for a single receiver. Native telemetry sensors work without extra HACS frontend packages.
 
 ## Features
 
@@ -14,7 +26,7 @@ View locally received weather radiosondes and amateur high-altitude balloons in 
 
 ## Install the beta
 
-Back up Home Assistant. In HACS, open custom repositories, enter `https://github.com/vk3bq/ha-radiosonde`, choose Integration, and install the available beta branch/version if listed. Alternatively copy `custom_components/balloon_tracker` to the HA configuration directory under `custom_components/`. Restart HA. In Settings > Devices & services > Add integration, search for **Balloon Tracker by VK3BQ**. Add one entry per receiver.
+Back up Home Assistant. In HACS, open custom repositories, enter `https://github.com/vk3bq/ha-radiosonde`, choose Integration, and install the available beta branch/version if listed. Alternatively copy `custom_components/balloon_tracker` to the HA configuration directory under `custom_components/`. Restart HA. In Settings > Devices & services > Add integration, search for **Balloon Tracker by VK3BQ**. Choose the receiver type you actually have (Auto-RX is the primary use case). Finish its configuration and stop there if that is all you need. To add another receiver or the combined map later, select Add entry for Balloon Tracker. Each entry is independent.
 
 - Auto-RX: enter the receiver's local HTTP(S) base URL, e.g. `http://autorx.local:5000` (replace with your actual receiver address). Both read-only endpoints must respond. Idle receivers can be configured without an active flight.
 - Horus: enter the actual sender IPv4 address and UDP port from the uploader configuration. HA must be able to receive the broadcast; check VLANs, firewall and container networking. Only one listener can bind a port; use a different configured summary port if testing beside an existing listener. No active flight required.
@@ -22,7 +34,7 @@ Back up Home Assistant. In HACS, open custom repositories, enter `https://github
 
 Use only on a trusted LAN. UDP is unauthenticated; never forward the port to the internet. Do not expose receiver HTTP endpoints. Receiver configuration and flight summaries stay local. No credentials are required.
 
-## Automatic discovery (optional)
+## Optional combined map and automatic discovery
 
 Add another Balloon Tracker config entry and select **Combined map (automatic feed discovery)**. Check **Automatically include compatible aircraft feeds** to include aircraft. Existing Map Feed v1 balloon sensors are picked up automatically, and aircraft are included when enabled (including other integrations and the built-in ADS-B receiver). The combined sensor refreshes every ten seconds; newly available compatible feeds are found without restart. No network scanning, no mandatory aircraft integration, no cloud requests. If no aircraft feed exists, the map still shows balloons. Add the optional local ADS-B receiver entry if you want to find common aircraft.json endpoints on a specific host. The combined map deduplicates aircraft with matching `aircraft:<hex>` IDs, preferring the newest position, and excludes its own output to avoid loops. Other identifier formats may still duplicate aircraft. Aircraft older than two minutes and balloons older than thirty minutes are excluded; source integrations can apply shorter cutoffs. Changing the checkbox currently requires removing and recreating only the combined map config entry. Existing receiver entries remain intact.
 

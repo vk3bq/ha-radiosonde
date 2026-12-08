@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-beta.5
+- Auto-RX-first setup and documentation; Horus, ADS-B and combined map are explicitly optional independent entries.
+- Documented single-receiver configurations and incremental setup. No receiver runtime changes.
+
 ## 0.3.0-beta.4
 - Optional combined map config entry with an aircraft auto-discovery checkbox, using compatible local HA feeds rather than scanning the network.
 - Aircraft hex deduplication, stale/self-feed filtering and linked tracks. Six new synthetic tests.
