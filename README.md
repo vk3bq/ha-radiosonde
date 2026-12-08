@@ -1,2 +1,38 @@
-# ha-radiosonde
-Home Assistant integration for radiosonde and Horus balloon tracking
+# Balloon Tracker by VK3BQ
+
+**Development beta 0.3.0-beta.2 — not an official Project Horus integration or an approved HACS default listing.**
+
+View locally received weather radiosondes and amateur high-altitude balloons in Home Assistant. One integration, two independently configurable sources. No cloud upload, SDR control or household-specific dependencies.
+
+## Features
+
+- Radiosonde Auto-RX 1.9.0: local HTTP polling of `/get_telemetry_archive` and `/get_task_list` every 15 seconds.
+- Horus: read-only IPv4 UDP `PAYLOAD_SUMMARY` reception, filtered by sender IP (default port 55672).
+- Multiple payloads, colour-coded markers and recent tracks, optional telemetry, horizontal range from HA home, and bounded local reception summaries (250 records / 365 days per entry).
+- Map Feed v1 sensor output; optional Map Feed Card and optional auto-entities can combine compatible aircraft feeds without requiring any aircraft integration. No automatic network scanning.
+- Native sensors and dashboard table work without additional frontend packages. Latest telemetry sensors may alternate between different payloads; do not treat their time series as a single flight.
+
+## Install the beta
+
+Back up Home Assistant. In HACS, open custom repositories, enter `https://github.com/vk3bq/ha-radiosonde`, choose Integration, and install the available beta branch/version if listed. Alternatively copy `custom_components/balloon_tracker` to the HA configuration directory under `custom_components/`. Restart HA. In Settings > Devices & services > Add integration, search for **Balloon Tracker by VK3BQ**. Add one entry per receiver.
+
+- Auto-RX: enter the receiver's local HTTP(S) base URL, e.g. `http://autorx.local:5000` (replace with your actual receiver address). Both read-only endpoints must respond. Idle receivers can be configured without an active flight.
+- Horus: enter the actual sender IPv4 address and UDP port from the uploader configuration. HA must be able to receive the broadcast; check VLANs, firewall and container networking. Only one listener can bind a port; use a different configured summary port if testing beside an existing listener. No active flight required.
+
+Use only on a trusted LAN. UDP is unauthenticated; never forward the port to the internet. Do not expose receiver HTTP endpoints. Receiver configuration and flight summaries stay local. No credentials are required.
+
+## Dashboard
+
+Native display: add the generated count and telemetry sensors to a standard Entities card. See `dashboard-native.yaml` for a simple payload table using the map feed data. Replace example IDs with your actual entity IDs. No extra dashboard package is required for this table.
+
+For geographic mapping and tracks, install [Map Feed Card](https://github.com/jesmak/map-feed-card) separately. See `dashboard-example.yaml` for optional discovery using [auto-entities](https://github.com/thomasloven/lovelace-auto-entities); it selects available air map feeds including compatible aircraft feeds, if already installed. Alternatively use a manual Map Feed Card and select the radiosonde and Horus map sensors. Aircraft feeds that do not implement Map Feed v1 need a separate adapter; there is no bundled ADS-B decoder. Geographic mapping without Map Feed Card is not yet implemented.
+
+## Operation and limitations
+
+Auto-RX live positions expire after five minutes; Horus positions after 30 minutes. Idle is not an error; an HTTP failure is unavailable. Horus silence is not proof of receiver failure. SNR and maximum altitude/range are observed values, not guaranteed flight maxima. Archives are summaries, not complete flight replay or atmospheric profiles. Horus uses reception time and starts a new summary for a reused callsign after 24 hours. Missing and implausible telemetry is omitted. Archive saves are throttled; a sudden outage may lose recent updates.
+
+The previous `vk3bq_autorx` and `vk3bq_horus` local integrations and their archives are not modified or migrated. Remove this beta's config entries before removing its folder and restarting. Do not delete your existing receiver integrations merely to test this beta.
+
+## Testing and support
+
+Pure Python telemetry tests and syntax validation are provided; real HA setup/unload, actual UDP reception, HTTP schema compatibility, optional card rendering and HACS validation must be checked before a stable release. Report issues with anonymised example packets and versions; do not post receiver URLs, coordinates, or private logs. See [acknowledgements](ACKNOWLEDGEMENTS.md) for upstream credits and [changelog](CHANGELOG.md) for status.

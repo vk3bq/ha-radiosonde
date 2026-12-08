@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "menu_options": {
+          "autorx": "Radiosonde Auto-RX",
+          "horus": "Horus UDP"
+        }
+      },
+      "autorx": {
+        "title": "Auto-RX receiver",
+        "data": {
+          "url": "Receiver HTTP URL"
+        }
+      },
+      "horus": {
+        "title": "Horus receiver",
+        "data": {
+          "host": "Sender IPv4 address",
+          "port": "UDP port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to receiver",
+      "invalid_host": "Invalid IPv4 address"
+    },
+    "abort": {
+      "already_configured": "Receiver already configured"
+    }
+  }
+}
