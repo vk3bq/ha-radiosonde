@@ -1,7 +1,7 @@
 {
   "domain": "balloon_tracker",
   "name": "Balloon Tracker by VK3BQ",
-  "version": "0.3.0-beta.2",
+  "version": "0.3.0-beta.3",
   "config_flow": true,
   "iot_class": "local_polling",
   "requirements": [],

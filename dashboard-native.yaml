@@ -1,8 +1,8 @@
 # Replace the example entity IDs with the actual IDs assigned by HA.
 type: markdown
-title: Local balloon reception
+title: Local airborne reception
 content: >-
-  {% for entity in ['sensor.auto_rx_radiosonde_map', 'sensor.horus_balloon_map'] %}
+  {% for entity in ['sensor.auto_rx_radiosonde_map', 'sensor.horus_balloon_map', 'sensor.local_ads_b_aircraft_map'] %}
   {% set feed = state_attr(entity, 'geojson') or {} %}
   {% for item in feed.get('features', []) if item.geometry.type == 'Point' %}
   **{{ item.properties.name }}** — {{ item.properties.get('altitude_m', 'Unknown') }} m

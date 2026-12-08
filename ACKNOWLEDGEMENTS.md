@@ -9,4 +9,6 @@ VK3BQ maintains this independent Home Assistant integration. It is not an offici
 - [SondeHub](https://sondehub.org/) and the worldwide balloon receiving community for their work on open telemetry and tracking. This beta does not query or redistribute SondeHub data.
 - [Home Assistant](https://www.home-assistant.io/) and [HACS](https://www.hacs.xyz/) contributors, and [auto-entities](https://github.com/thomasloven/lovelace-auto-entities) for optional dashboard discovery.
 
+- [wiedehopf and readsb contributors](https://github.com/wiedehopf/readsb), [tar1090](https://github.com/wiedehopf/tar1090), [FlightAware dump1090](https://github.com/flightaware/dump1090), and the original dump1090 developers for the local aircraft JSON interface. This adapter consumes their documented HTTP output; none of their decoder or frontend code is bundled.
+
 No upstream decoder or frontend library is bundled. Upstream projects retain their own copyrights and licences. The integration code is offered under the repository MIT licence. Please report any missing attribution or licensing concern via the issue tracker.
