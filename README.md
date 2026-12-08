@@ -1,2 +1,57 @@
-# ha-radiosonde
-Home Assistant integration for radiosonde and Horus balloon tracking
+# Balloon Tracker by VK3BQ
+
+**Public testing beta 0.3.0-beta.6 — experimental; not an official Project Horus integration or an approved HACS default listing.**
+
+**Beta testers wanted:** start with [testing instructions](BETA_TESTING.md). Auto-RX-only stations are especially welcome.
+
+A Home Assistant integration primarily for local weather radiosonde tracking with radiosonde_auto_rx. Horus amateur high-altitude balloon reception and local ADS-B aircraft tracking are optional extensions. All three receiver types are independently configurable; none requires another. No cloud upload, SDR control or household-specific dependencies.
+
+## Which setup is right for you?
+
+| Your receiving station | Configure |
+| --- | --- |
+| Weather radiosondes only (typical) | Auto-RX only |
+| Amateur high-altitude balloons only | Horus only |
+| Aircraft only | Local ADS-B only |
+| Weather and amateur balloons | Auto-RX + Horus |
+| Enthusiast station tracking all three | Auto-RX + Horus + ADS-B |
+
+Start with one receiver entry. Add other entries whenever you want; the integration does not prompt for unused receivers, start a UDP listener or poll an aircraft endpoint unless the corresponding entry is configured. A combined map entry is optional, useful when you want to show several sources together or discover existing compatible HA feeds. No combined map is necessary for a single receiver. Native telemetry sensors work without extra HACS frontend packages.
+
+## Features
+
+- Radiosonde Auto-RX 1.9.0: local HTTP polling of `/get_telemetry_archive` and `/get_task_list` every 15 seconds.
+- Horus: read-only IPv4 UDP `PAYLOAD_SUMMARY` reception, filtered by sender IP (default port 55672).
+- Multiple payloads, colour-coded markers and recent tracks, optional telemetry, horizontal range from HA home, and bounded local reception summaries (250 records / 365 days per entry).
+- Map Feed v1 sensor output; optional Map Feed Card and optional auto-entities can combine compatible aircraft feeds without requiring any aircraft integration. No automatic network scanning. Optional local ADS-B support reads standard aircraft.json directly, without a separate aircraft integration.
+- Native sensors and dashboard table work without additional frontend packages. Latest telemetry sensors may alternate between different payloads; do not treat their time series as a single flight.
+
+## Install the beta
+
+Back up Home Assistant. For this early beta the recommended installation is manual: download the [repository ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip) and copy its `custom_components/balloon_tracker` folder into your HA configuration directory under `custom_components/`. HACS custom repository installation may also work: enter `https://github.com/vk3bq/ha-radiosonde`, choose Integration, and select the beta if available. HACS installation has not yet been verified. Restart HA. In Settings > Devices & services > Add integration, search for **Balloon Tracker by VK3BQ**. Choose the receiver type you actually have (Auto-RX is the primary use case). Finish its configuration and stop there if that is all you need. To add another receiver or the combined map later, select Add entry for Balloon Tracker. Each entry is independent.
+
+- Auto-RX: enter the receiver's local HTTP(S) base URL, e.g. `http://autorx.local:5000` (replace with your actual receiver address). Both read-only endpoints must respond. Idle receivers can be configured without an active flight.
+- Horus: enter the actual sender IPv4 address and UDP port from the uploader configuration. HA must be able to receive the broadcast; check VLANs, firewall and container networking. Only one listener can bind a port; use a different configured summary port if testing beside an existing listener. No active flight required.
+- ADS-B (optional): select **Local ADS-B aircraft** and enter your readsb, dump1090-fa or tar1090 web URL (for example, `http://receiver.local/tar1090`), or the exact `aircraft.json` URL. The integration checks common endpoint paths on that host only. A healthy idle receiver with an empty aircraft list is valid. Aircraft are refreshed every 10 seconds; stale positions are excluded after 60 seconds. A stale receiver document or HTTP failure makes only the aircraft source unavailable. Tracks are kept in memory for up to 15 minutes, 120 points per target, 300 targets maximum. Altitude and speed are converted from feet and knots; barometric altitude is preferred, geometric altitude is a fallback. Ground is not treated as zero altitude. MLAT and other receiver-provided position sources are labelled when available.
+
+Use only on a trusted LAN. UDP is unauthenticated; never forward the port to the internet. Do not expose receiver HTTP endpoints. Receiver configuration and flight summaries stay local. No credentials are required.
+
+## Optional combined map and automatic discovery
+
+Add another Balloon Tracker config entry and select **Combined map (automatic feed discovery)**. Check **Automatically include compatible aircraft feeds** to include aircraft. Existing Map Feed v1 balloon sensors are picked up automatically, and aircraft are included when enabled (including other integrations and the built-in ADS-B receiver). The combined sensor refreshes every ten seconds; newly available compatible feeds are found without restart. No network scanning, no mandatory aircraft integration, no cloud requests. If no aircraft feed exists, the map still shows balloons. Add the optional local ADS-B receiver entry if you want to find common aircraft.json endpoints on a specific host. The combined map deduplicates aircraft with matching `aircraft:<hex>` IDs, preferring the newest position, and excludes its own output to avoid loops. Other identifier formats may still duplicate aircraft. Aircraft older than two minutes and balloons older than thirty minutes are excluded; source integrations can apply shorter cutoffs. Changing the checkbox currently requires removing and recreating only the combined map config entry. Existing receiver entries remain intact.
+
+## Dashboard
+
+Native display: add the generated count and telemetry sensors to a standard Entities card. See `dashboard-native.yaml` for a simple payload table using the map feed data. Replace example IDs with your actual entity IDs. No extra dashboard package is required for this table.
+
+For a single combined geographic map, use `dashboard-combined.yaml` with the combined map entity. For geographic mapping and tracks, install [Map Feed Card](https://github.com/jesmak/map-feed-card) separately. See `dashboard-example.yaml` for optional discovery using [auto-entities](https://github.com/thomasloven/lovelace-auto-entities); it selects available air map feeds including compatible aircraft feeds, if already installed. Alternatively use a manual Map Feed Card and select the radiosonde and Horus map sensors. The built-in ADS-B source emits Map Feed v1 automatically. Other compatible air feeds may also be displayed; avoid selecting both an external feed and the built-in source for the same receiver, as cross-feed deduplication is not implemented. There is no bundled ADS-B decoder. Geographic mapping without Map Feed Card is not yet implemented.
+
+## Operation and limitations
+
+Auto-RX live positions expire after five minutes; Horus positions after 30 minutes. Idle is not an error; an HTTP failure is unavailable. Horus silence is not proof of receiver failure. SNR and maximum altitude/range are observed values, not guaranteed flight maxima. Archives are summaries, not complete flight replay or atmospheric profiles. Horus uses reception time and starts a new summary for a reused callsign after 24 hours. Missing and implausible telemetry is omitted. Archive saves are throttled; a sudden outage may lose recent updates.
+
+The previous `vk3bq_autorx` and `vk3bq_horus` local integrations and their archives are not modified or migrated. Remove this beta's config entries before removing its folder and restarting. Do not delete your existing receiver integrations merely to test this beta.
+
+## Testing and support
+
+Pure Python telemetry tests and syntax validation are provided; real HA setup/unload, actual UDP reception, ADS-B/Auto-RX HTTP schema compatibility, optional card rendering and HACS validation must be checked before a stable release. Report issues with anonymised example packets and versions; do not post receiver URLs, coordinates, or private logs. See [acknowledgements](ACKNOWLEDGEMENTS.md) for upstream credits and [changelog](CHANGELOG.md) for status.

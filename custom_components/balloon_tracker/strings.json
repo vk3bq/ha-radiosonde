@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "menu_options": {
+          "autorx": "Radiosonde Auto-RX (primary use)",
+          "horus": "Horus amateur balloons (optional)",
+          "adsb": "Local ADS-B aircraft (optional)",
+          "combined": "Combined map and feed discovery (optional)"
+        },
+        "title": "Choose a receiver or map",
+        "description": "Start with your radiosonde_auto_rx receiver if you have one. Horus, ADS-B and the combined map are optional and independent. Add only what you use. Any receiver can be configured on its own, and others can be added later."
+      },
+      "autorx": {
+        "title": "Auto-RX receiver",
+        "data": {
+          "url": "Receiver HTTP URL"
+        },
+        "description": "Only an Auto-RX receiver is needed for this setup. No Horus, ADS-B or combined map is required."
+      },
+      "horus": {
+        "title": "Horus receiver",
+        "data": {
+          "host": "Sender IPv4 address",
+          "port": "UDP port"
+        },
+        "description": "Configure only if you have a Horus UDP summary sender. No Auto-RX or ADS-B receiver is required."
+      },
+      "adsb": {
+        "title": "Local ADS-B receiver",
+        "description": "Enter a receiver web URL or its aircraft.json endpoint. Common paths on this host are checked automatically. No balloon receiver is required.",
+        "data": {
+          "url": "Receiver HTTP(S) URL"
+        }
+      },
+      "combined": {
+        "title": "Combined airborne map",
+        "description": "Automatically find compatible balloon feeds in Home Assistant. Optionally include existing aircraft feeds, including the local ADS-B source. No network scanning or additional aircraft integration required. This is optional; each receiver has its own map feed.",
+        "data": {
+          "include_aircraft": "Automatically include compatible aircraft feeds"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to receiver",
+      "invalid_host": "Invalid IPv4 address"
+    },
+    "abort": {
+      "already_configured": "Receiver already configured"
+    }
+  }
+}

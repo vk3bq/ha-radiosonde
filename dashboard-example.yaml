@@ -1,0 +1,19 @@
+# Optional auto-entities + map-feed-card; select compatible air feeds.
+# auto-entities filter matches attributes; verify installed card supports entities list.
+type: custom:auto-entities
+card:
+  type: custom:map-feed-card
+  title: Local airborne reception
+card_param: entities
+filter:
+  include:
+    - domain: sensor
+      attributes:
+        map_feed_version: 1
+        feed_type: air
+  exclude:
+    - attributes:
+        balloon_tracker_combined: true
+    - state: unavailable
+    - state: unknown
+show_empty: true
