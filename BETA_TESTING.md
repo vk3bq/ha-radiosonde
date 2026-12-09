@@ -4,6 +4,8 @@ This independent VK3BQ integration is experimental. The primary test case is a r
 
 ## Install
 
+For HA 2026.11 and newer, including 2026.12, try Settings > Marketplace > Add from link, enter `https://github.com/vk3bq/ha-radiosonde`, connect GitHub if prompted, select Integration if asked, then install Balloon Tracker by VK3BQ. Complete the setup flow or restart and add the integration if prompted. Please report whether this installation route works. For older HA with HACS, add the same URL as a custom Integration repository. The manual fallback follows.
+
 1. Make a Home Assistant backup. Prefer a test HA instance; don't remove any working receiver integrations. If you already have the experimental balloon_tracker domain, save the existing folder before replacing it.
 2. [Download the main branch ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip), extract it and copy only the `custom_components/balloon_tracker` directory to `/config/custom_components/balloon_tracker` (or your equivalent configuration directory). Verify manifest.json is inside that directory.
 3. Restart Home Assistant. Go to Settings > Devices & services > Add integration > Balloon Tracker by VK3BQ.
@@ -27,4 +29,4 @@ Delete only the beta's config entries in Devices & services, remove its folder, 
 
 ## Status
 
-Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
+Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.

@@ -42,7 +42,15 @@ Start with one receiver entry. Add other entries whenever you want; the integrat
 
 ## Install the beta
 
-Back up Home Assistant. For this early beta the recommended installation is manual: download the [repository ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip) and copy its `custom_components/balloon_tracker` folder into your HA configuration directory under `custom_components/`. HACS custom repository installation may also work: enter `https://github.com/vk3bq/ha-radiosonde`, choose Integration, and select the beta if available. HACS installation has not yet been verified. Restart HA. In Settings > Devices & services > Add integration, search for **Balloon Tracker by VK3BQ**. Choose the receiver type you actually have (Auto-RX is the primary use case). Finish its configuration and stop there if that is all you need. To add another receiver or the combined map later, select Add entry for Balloon Tracker. Each entry is independent.
+Back up Home Assistant before testing.
+
+**Home Assistant 2026.11 or newer (including 2026.12):** open Settings > Marketplace > Add from link. Enter `https://github.com/vk3bq/ha-radiosonde`, connect GitHub if prompted, and select Integration if asked. Open Balloon Tracker by VK3BQ and select Install. Complete the setup flow, or restart HA and add the integration under Settings > Devices & services if prompted. This custom repository is not in the default catalogue; actual Marketplace installation is a beta test item.
+
+**Older HA with HACS:** open HACS > Custom repositories, add the same URL as Integration, download the default branch, restart HA and add the integration.
+
+**Manual fallback:** download the [repository ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip), extract and copy only `custom_components/balloon_tracker` into your HA configuration directory, then restart HA.
+
+Choose the receiver type you actually have (Auto-RX is the primary use case). Finish its configuration and stop there if that is all you need. To add another receiver or the combined map later, select Add entry for Balloon Tracker. Each entry is independent.
 
 - Auto-RX: enter the receiver's local HTTP(S) base URL, e.g. `http://autorx.local:5000` (replace with your actual receiver address). Both read-only endpoints must respond. Idle receivers can be configured without an active flight.
 - Horus: enter the actual sender IPv4 address and UDP port from the uploader configuration. HA must be able to receive the broadcast; check VLANs, firewall and container networking. Only one listener can bind a port; use a different configured summary port if testing beside an existing listener. No active flight required.
