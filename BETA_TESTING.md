@@ -27,4 +27,4 @@ Delete only the beta's config entries in Devices & services, remove its folder, 
 
 ## Status
 
-Synthetic regression tests and Hassfest passed for beta.5. Actual HA runtime, receiver interoperability, mapping and HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
+Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.

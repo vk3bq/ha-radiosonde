@@ -6,6 +6,20 @@
 
 A Home Assistant integration primarily for local weather radiosonde tracking with radiosonde_auto_rx. Horus amateur high-altitude balloon reception and local ADS-B aircraft tracking are optional extensions. All three receiver types are independently configurable; none requires another. No cloud upload, SDR control or household-specific dependencies.
 
+## Example dashboard screenshots
+
+These are real, cropped captures of the VK3BQ development station running the earlier local integrations with Map Feed Card. They demonstrate the intended display and available data, not an independent installation test of this public beta. The household sidebar and payload identifiers/reception times have been excluded or redacted.
+
+### Radiosonde reception history
+
+![Flight summary cards showing highest received altitude, greatest ground range, best SNR and two redacted flight summaries](docs/screenshots/balloon-history.png)
+
+### Optional aircraft overlay
+
+![Regional aircraft radar with altitude colours, tracks, aircraft list and weather/amateur balloon layer controls](docs/screenshots/rf-radar.png)
+
+The aircraft example shows live local aircraft traffic; there were no active balloon markers in this capture. The geographic map requires Map Feed Card. The history example uses locally configured dashboard cards; the public integration exposes the flight summary attributes for use in similar cards.
+
 ## Which setup is right for you?
 
 | Your receiving station | Configure |
@@ -54,4 +68,4 @@ The previous `vk3bq_autorx` and `vk3bq_horus` local integrations and their archi
 
 ## Testing and support
 
-Pure Python telemetry tests and syntax validation are provided; real HA setup/unload, actual UDP reception, ADS-B/Auto-RX HTTP schema compatibility, optional card rendering and HACS validation must be checked before a stable release. Report issues with anonymised example packets and versions; do not post receiver URLs, coordinates, or private logs. See [acknowledgements](ACKNOWLEDGEMENTS.md) for upstream credits and [changelog](CHANGELOG.md) for status.
+Pure Python telemetry tests and syntax validation are provided; real HA setup/unload, actual UDP reception, ADS-B/Auto-RX HTTP schema compatibility, optional card rendering and HACS installation must be checked before a stable release. Automated Python tests (22/22), Hassfest and HACS repository validation (10/10) passed on beta.6. Report issues with anonymised example packets and versions; do not post receiver URLs, coordinates, or private logs. See [acknowledgements](ACKNOWLEDGEMENTS.md) for upstream credits and [changelog](CHANGELOG.md) for status.
