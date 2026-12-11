@@ -4,9 +4,11 @@ import math
 from collections import deque
 from datetime import datetime, timezone
 from .validation import valid_number
-from .flight_history import FlightHistory, add_stats
+from .flight_history import FlightHistory, add_stats, MAP_AGE, append_archived_points
 
-MAX_AGE = 1800  # seconds since last received packet
+LIVE_AGE = 1800  # seconds since last received packet
+MAX_AGE = MAP_AGE
+TRACK_INTERVAL = 15
 MAX_TRACK = 360
 MAX_PAYLOADS = 100
 MAX_PACKET = 32768
@@ -68,9 +70,9 @@ class Store:
                 continue
             fields[key] = v
         prev = self.items.get(call)
-        track = prev["track"] if prev else deque(maxlen=MAX_TRACK)
+        track = prev["track"] if prev and now-prev["received"] < MAP_AGE else deque(maxlen=MAX_TRACK)
         coords = [lon, lat]
-        if not track or track[-1][1] != coords:
+        if not track or (track[-1][1] != coords and now-track[-1][0] >= TRACK_INTERVAL):
             track.append((now, coords))
         self.items[call] = {"fields": fields, "received": now, "coords": coords, "track": track}
         used = {r.get("color") for r in self.history.records if r.get("identity") in self.items and r.get("identity") != call and now-r.get("last_ts",0) <= MAX_AGE}
@@ -89,19 +91,29 @@ class Store:
         self.prune(now)
         features, legend = [], []
         used = set()
-        latest = max(self.items, key=lambda k:self.items[k]["received"], default=None)
+        live = [k for k,p in self.items.items() if now-p["received"] <= LIVE_AGE]
+        latest = max(live, key=lambda k:self.items[k]["received"], default=None)
+        seen = set()
         for call, p in sorted(self.items.items()):
             fields = p["fields"]
             record = self.history.observe(call,p["received"],p["coords"],fields.get("altitude"),fields.get("snr"),used=used)
             color=record["color"]; used.add(color); legend.append({"color":color,"label":"HAM "+call})
             details = [{"label": FIELDS[k][0], "value": round(v, 3), "unit": FIELDS[k][1]} for k,v in fields.items()]
             props = {"name":call,"label":"HAM "+call,"kind":"air.balloon","updated":iso(p["received"]),"details":details,"color":color,"subtitle":"Local Horus reception","altitude_m":fields["altitude"]}
+            if call not in live:
+                props["subtitle"] += " • Last heard (archived)"
+                props["opacity"] = 0.65
+                details.append({"label":"Reception status","value":"Archived (not live)"})
             add_stats(props,record,self.history.home,p["coords"],fields.get("ascent_rate"))
             if "speed" in fields:
                 props["speed_kmh"] = fields["speed"]
             point_id = "horus:" + call
             features.append({"type":"Feature","id":point_id,"geometry":{"type":"Point","coordinates":p["coords"]},"properties":props})
+            seen.add(point_id)
             trail = [xy for _, xy in p["track"]]
+            if trail and trail[-1] != p["coords"]:
+                trail = (trail + [p["coords"]])[-MAX_TRACK:]
             if len(trail) >= 2:
                 features.append({"type":"Feature","id":point_id+":trail","geometry":{"type":"LineString","coordinates":trail},"properties":{"name":call+" trail","kind":"air.balloon","point":point_id,"color":color}})
-        return {"history":self.history.summary(now),"active":len(self.items),"total":self.count,"last_packet":iso(self.last) if self.last is not None else None,"latest_callsign":latest,"latest":self.items[latest]["fields"].copy() if latest else {},"map":{"map_feed_version":1,"feed_type":"air","attribution":"local Horus reception","geojson":{"type":"FeatureCollection","features":features},"updated":iso(now),"legend":legend}}
+        append_archived_points(self.history, now, features, legend, seen, "horus:", "HAM ")
+        return {"history":self.history.summary(now),"active":len(live),"visible_count":len(legend),"total":self.count,"last_packet":iso(self.last) if self.last is not None else None,"latest_callsign":latest,"latest":self.items[latest]["fields"].copy() if latest else {},"map":{"map_feed_version":1,"feed_type":"air","attribution":"local Horus reception","active_count":len(live),"geojson":{"type":"FeatureCollection","features":features},"updated":iso(now),"legend":legend}}
