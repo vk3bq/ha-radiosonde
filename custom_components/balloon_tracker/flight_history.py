@@ -36,6 +36,22 @@ def range_km(home, coords):
     return 6371.0088 * 2 * math.asin(math.sqrt(min(1, max(0, a))))
 
 
+def maidenhead(coords):
+    """Six-character Maidenhead locator from GeoJSON longitude/latitude."""
+    if not isinstance(coords, (list, tuple)) or len(coords) != 2:
+        return None
+    lon, lat = map(finite, coords)
+    if lon is None or lat is None or not -180 <= lon <= 180 or not -90 <= lat <= 90:
+        return None
+    x = min(lon + 180, math.nextafter(360.0, 0.0))
+    y = min(lat + 90, math.nextafter(180.0, 0.0))
+    # Integer subsquare indices avoid accumulated remainder rounding.
+    ix, iy = min(4319, int(x * 12)), min(4319, int(y * 24))
+    return (chr(65 + ix // 240) + chr(65 + iy // 240)
+            + str(ix // 24 % 10) + str(iy // 24 % 10)
+            + chr(97 + ix % 24) + chr(97 + iy % 24))
+
+
 class FlightHistory:
     def __init__(self, kind, home=None, records=None):
         self.kind = kind
@@ -83,6 +99,7 @@ class FlightHistory:
         result=[]
         for r in reversed(self.records):
             out={k:v for k,v in r.items() if k not in ('first_ts','last_ts')}
+            out['last_locator']=maidenhead(r.get('last_position'))
             out['first_received']=iso(r['first_ts'])
             out['last_received']=iso(r['last_ts'])
             out['span_minutes']=round(max(0,r['last_ts']-r['first_ts'])/60,1)
