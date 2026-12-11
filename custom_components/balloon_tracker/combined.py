@@ -2,7 +2,8 @@
 from datetime import datetime
 import re
 
-from .feed import MAX_AGE as AUTORX_AGE, iso, position
+from .feed import iso, position
+from .flight_history import MAP_AGE
 
 MAX_FEATURES_PER_FEED = 1200
 MAX_POINTS = 500
@@ -73,9 +74,10 @@ def combine(feeds, now, include_aircraft=False):
                 continue
             pos = coords(geometry.get("coordinates"))
             updated = props.get("updated") or attributes.get("updated")
-            # Only this integration's local Auto-RX sondes get the longer archive window.
+            # Only this integration's local balloon sources get the longer archive window.
             autorx = balloon and fid.startswith("sonde:") and attributes.get("attribution") == "local Radiosonde Auto-RX"
-            age = AUTORX_AGE if autorx else (BALLOON_AGE if balloon else AIRCRAFT_AGE)
+            horus = balloon and fid.startswith('horus:') and attributes.get('attribution') == 'local Horus reception'
+            age = MAP_AGE if autorx or horus else (BALLOON_AGE if balloon else AIRCRAFT_AGE)
             if pos is None or not fresh(updated, now, age):
                 continue
             key = None if balloon else aircraft_id(fid)
