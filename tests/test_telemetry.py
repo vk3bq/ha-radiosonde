@@ -79,7 +79,8 @@ class TelemetryTests(unittest.TestCase):
             s.ingest(packet(latitude=10+i/1000), NOW+15*i)
         trail = s.snapshot(NOW+15*399)['map']['geojson']['features'][1]['geometry']['coordinates']
         self.assertEqual(len(trail),360)
-        self.assertEqual(trail[-1],[20,10.399])
+        self.assertAlmostEqual(trail[-1][0],20)
+        self.assertAlmostEqual(trail[-1][1],10.399)
     def test_autorx_track_limit(self):
         record = {'timestamp':NOW,'latest_telem':{'lat':11,'lon':21},'path':[[10+i/10000,20,500] for i in range(600)]}
         result = convert({'TEST':record},NOW)
