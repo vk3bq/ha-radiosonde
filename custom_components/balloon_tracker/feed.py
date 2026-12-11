@@ -4,7 +4,9 @@ from datetime import datetime, timezone
 from .validation import valid_number
 from .flight_history import FlightHistory, add_stats, range_km
 
-MAX_AGE = 300
+LIVE_AGE = 300
+# Six-hour map retention suggested by Thierry (F4NFR).
+MAX_AGE = 21600
 MAX_POINTS = 600
 
 def number(v):
@@ -65,6 +67,11 @@ def convert(archive, now, history=None):
         if isinstance(t.get('freq'), str):
             rows.append({'label':'Frequency','value':t['freq']})
         props = {'name':str(serial),'label':'WX '+str(serial),'kind':'air.balloon','updated':iso(ts),'subtitle':str(t.get('type') or 'Radiosonde'),'details':rows,'color':color}
+        is_live = now-ts <= LIVE_AGE
+        if not is_live:
+            props['subtitle'] += ' • Last heard (archived)'
+            props['opacity'] = 0.65
+            rows.append({'label':'Reception status','value':'Archived (not live)'})
         add_stats(props,summary,history.home,pos,valid_number('vel_v',t.get('vel_v')))
         alt = valid_number('alt',t.get('alt'))
         if alt is not None:
@@ -86,9 +93,10 @@ def convert(archive, now, history=None):
                     if pt is not None:
                         path.append(pt)
             if path and path[-1] != pos:
-                path.append(pos)
+                path = (path + [pos])[-MAX_POINTS:]
         if len(path) >= 2:
             features.append({'type':'Feature','id':ident+':track','geometry':{'type':'LineString','coordinates':path},'properties':{'name':str(serial)+' track','kind':'air.balloon','point':ident,'color':color}})
-        active.append((ts,str(serial),t))
+        if is_live:
+            active.append((ts,str(serial),t))
     active.sort(key=lambda x:x[0], reverse=True)
-    return {'count':len(active),'active':active,'history':history.summary(now),'attributes':{'map_feed_version':1,'feed_type':'air','attribution':'local Radiosonde Auto-RX','updated':iso(now),'legend':legend,'list':{'count':'radiosondes','count_one':'radiosonde','sort':[{'key':'altitude','label':'Altitude','property':'altitude_m','order':'desc'},{'key':'recent','label':'Most recent','property':'updated','order':'desc'}]},'geojson':{'type':'FeatureCollection','features':features}}}
+    return {'count':len(legend),'active':active,'history':history.summary(now),'attributes':{'map_feed_version':1,'feed_type':'air','attribution':'local Radiosonde Auto-RX','active_count':len(active),'updated':iso(now),'legend':legend,'list':{'count':'radiosondes','count_one':'radiosonde','sort':[{'key':'altitude','label':'Altitude','property':'altitude_m','order':'desc'},{'key':'recent','label':'Most recent','property':'updated','order':'desc'}]},'geojson':{'type':'FeatureCollection','features':features}}}
