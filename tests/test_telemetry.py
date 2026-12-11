@@ -26,6 +26,10 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(f[0]['properties']['altitude_m'], 500)
         self.assertEqual(f[0]['properties']['color'], f[1]['properties']['color'])
         self.assertEqual(s.snapshot(NOW+1811)['active'], 0)
+        self.assertEqual(s.snapshot(NOW+1811)['visible_count'], 1)
+        self.assertIsNone(s.snapshot(NOW+1811)['latest_callsign'])
+        self.assertEqual(s.snapshot(NOW+86410)['visible_count'],1)
+        self.assertEqual(s.snapshot(NOW+86411)['visible_count'],0)
     def test_invalid_packets(self):
         s = Store()
         for p in [b'bad', packet(latitude=91), packet(altitude=float('nan')),packet(type='OTHER'),packet(latitude=0,longitude=0),packet(callsign='')]:
@@ -49,7 +53,33 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(archived['attributes']['active_count'],0)
         self.assertIn('archived',archived['attributes']['geojson']['features'][0]['properties']['subtitle'])
         self.assertEqual(convert({'TEST':record},NOW+21600)['count'],1)
-        self.assertEqual(convert({'TEST':record},NOW+21601)['count'],0)
+        h = FlightHistory('weather')
+        convert({'TEST':record},NOW,h)
+        restored = FlightHistory('weather',records=h.serialise()['records'])
+        fallback = convert({},NOW+86400,restored)
+        self.assertEqual(fallback['count'],1)
+        self.assertEqual(fallback['active'],[])
+        self.assertEqual(len(fallback['attributes']['geojson']['features']),1)
+        self.assertEqual(convert({},NOW+86401,restored)['count'],0)
+    def test_weekend_history_and_restart(self):
+        h = FlightHistory('horus')
+        s = Store(h)
+        s.ingest(packet(), NOW)
+        restored = Store(FlightHistory('horus',records=h.serialise()['records']))
+        self.assertEqual(restored.snapshot(NOW+3600)['visible_count'],1)
+        self.assertEqual(restored.snapshot(NOW+3600)['active'],0)
+        self.assertEqual(restored.snapshot(NOW+3*86400)['visible_count'],0)
+        self.assertEqual(len(restored.snapshot(NOW+3*86400)['history']),1)
+        self.assertEqual(len(restored.snapshot(NOW+7*86400)['history']),1)
+        self.assertEqual(len(restored.snapshot(NOW+7*86400+1)['history']),0)
+        self.assertEqual(len(restored.history.serialise()['records']),1)
+    def test_horus_track_limit(self):
+        s = Store()
+        for i in range(400):
+            s.ingest(packet(latitude=10+i/1000), NOW+15*i)
+        trail = s.snapshot(NOW+15*399)['map']['geojson']['features'][1]['geometry']['coordinates']
+        self.assertEqual(len(trail),360)
+        self.assertEqual(trail[-1],[20,10.399])
     def test_autorx_track_limit(self):
         record = {'timestamp':NOW,'latest_telem':{'lat':11,'lon':21},'path':[[10+i/10000,20,500] for i in range(600)]}
         result = convert({'TEST':record},NOW)
