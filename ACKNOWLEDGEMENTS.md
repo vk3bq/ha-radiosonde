@@ -11,4 +11,6 @@ VK3BQ maintains this independent Home Assistant integration. It is not an offici
 
 - [wiedehopf and readsb contributors](https://github.com/wiedehopf/readsb), [tar1090](https://github.com/wiedehopf/tar1090), [FlightAware dump1090](https://github.com/flightaware/dump1090), and the original dump1090 developers for the local aircraft JSON interface. This adapter consumes their documented HTTP output; none of their decoder or frontend code is bundled.
 
+- Thierry (F4NFR), for public beta feedback, the six-hour Auto-RX map/archive retention suggestion, and inspiration for a 24-hour reception summary with SondeHub links and Maidenhead locators.
+
 No upstream decoder or frontend library is bundled. Upstream projects retain their own copyrights and licences. The integration code is offered under the repository MIT licence. Please report any missing attribution or licensing concern via the issue tracker.
