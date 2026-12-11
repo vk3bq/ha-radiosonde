@@ -2,7 +2,7 @@ import json
 import unittest
 from custom_components.balloon_tracker.feed import convert
 from custom_components.balloon_tracker.telemetry import Store
-from custom_components.balloon_tracker.flight_history import FlightHistory, range_km
+from custom_components.balloon_tracker.flight_history import FlightHistory, range_km, maidenhead
 from custom_components.balloon_tracker.validation import valid_number
 
 NOW = 1700000000
@@ -63,6 +63,10 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(r.summary(NOW+1)[0]['max_altitude_m'],1000)
         r.observe('TEST',NOW+86402,[20,10],1)
         self.assertEqual(len(r.summary(NOW+86402)),2)
+    def test_maidenhead(self):
+        self.assertEqual(maidenhead([0,0]),'JJ00aa')
+        self.assertEqual(maidenhead([145.25,-37.85]),'QF22pd')
+        self.assertIsNone(maidenhead([181,0]))
     def test_range(self):
         self.assertAlmostEqual(range_km((0,0),[1,0]),111.195,places=2)
     def test_validation(self):
