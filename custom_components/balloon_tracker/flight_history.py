@@ -11,6 +11,8 @@ PALETTE = ('#0072b2','#e69f00','#009e73','#cc79a7','#d55e00','#56b4e9',
            '#e76f51','#6355a5','#007f86','#c78d22','#6c757d','#d94fbb')
 MAX_RECORDS = 250
 RETENTION = 365 * 86400
+MAP_AGE = 86400
+LIST_AGE = 7 * 86400
 
 
 def finite(value):
@@ -98,6 +100,8 @@ class FlightHistory:
         self.prune(now)
         result=[]
         for r in reversed(self.records):
+            if now-r['last_ts'] > LIST_AGE:
+                continue
             out={k:v for k,v in r.items() if k not in ('first_ts','last_ts')}
             out['last_locator']=maidenhead(r.get('last_position'))
             out['first_received']=iso(r['first_ts'])
@@ -123,3 +127,34 @@ def add_stats(props, record, home, coords, ascent):
     for label,value,unit in values:
         if value is not None: rows.append({'label':label,'value':round(value,1),'unit':unit})
     rows.extend([{'label':'First received (UTC)','value':iso(record['first_ts'])},{'label':'Last received (UTC)','value':iso(record['last_ts'])}])
+
+
+def append_archived_points(history, now, features, legend, seen, prefix, label):
+    """Restore last-heard markers from compact summaries, not raw telemetry."""
+    history.prune(now)
+    for record in reversed(history.records):
+        identity = record['identity']
+        ts = record['last_ts']
+        ident = prefix + identity
+        if ident in seen or not -30 <= now-ts <= MAP_AGE:
+            continue
+        pos = record.get('last_position')
+        if not isinstance(pos, (list, tuple)) or len(pos) != 2:
+            continue
+        lon, lat = map(finite, pos)
+        if lon is None or lat is None or not -180 <= lon <= 180 or not -90 <= lat <= 90 or (lon == lat == 0):
+            continue
+        pos = [lon, lat]
+        color = record.get('color') or PALETTE[0]
+        record = dict(record, color=color)
+        props = {'name':identity, 'label':label+identity, 'kind':'air.balloon',
+                 'updated':iso(ts), 'subtitle':'Last heard (archived)',
+                 'color':color, 'opacity':0.65,
+                 'details':[{'label':'Reception status','value':'Archived (not live)'}]}
+        alt = finite(record.get('last_altitude_m'))
+        if alt is not None:
+            props['altitude_m'] = alt
+        add_stats(props,record,history.home,pos,None)
+        features.append({'type':'Feature','id':ident,'geometry':{'type':'Point','coordinates':pos},'properties':props})
+        legend.append({'color':color,'label':label+identity})
+        seen.add(ident)
