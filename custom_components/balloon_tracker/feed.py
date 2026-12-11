@@ -2,7 +2,7 @@
 import math
 from datetime import datetime, timezone
 from .validation import valid_number
-from .flight_history import FlightHistory, add_stats, range_km
+from .flight_history import FlightHistory, add_stats, range_km, append_archived_points
 
 LIVE_AGE = 300
 # Six-hour map retention suggested by Thierry (F4NFR).
@@ -31,6 +31,7 @@ def convert(archive, now, history=None):
     if history is None: history = FlightHistory("weather")
     features, active, legend = [], [], []
     used = set()
+    seen = set()
     for serial, record in sorted(archive.items(), key=lambda x: str(x[0])):
         if not isinstance(record, dict):
             continue
@@ -96,7 +97,9 @@ def convert(archive, now, history=None):
                 path = (path + [pos])[-MAX_POINTS:]
         if len(path) >= 2:
             features.append({'type':'Feature','id':ident+':track','geometry':{'type':'LineString','coordinates':path},'properties':{'name':str(serial)+' track','kind':'air.balloon','point':ident,'color':color}})
+        seen.add(ident)
         if is_live:
             active.append((ts,str(serial),t))
+    append_archived_points(history, now, features, legend, seen, 'sonde:', 'WX ')
     active.sort(key=lambda x:x[0], reverse=True)
     return {'count':len(legend),'active':active,'history':history.summary(now),'attributes':{'map_feed_version':1,'feed_type':'air','attribution':'local Radiosonde Auto-RX','active_count':len(active),'updated':iso(now),'legend':legend,'list':{'count':'radiosondes','count_one':'radiosonde','sort':[{'key':'altitude','label':'Altitude','property':'altitude_m','order':'desc'},{'key':'recent','label':'Most recent','property':'updated','order':'desc'}]},'geojson':{'type':'FeatureCollection','features':features}}}
