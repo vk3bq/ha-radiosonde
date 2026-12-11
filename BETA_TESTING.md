@@ -1,4 +1,4 @@
-# Public beta testing — 0.3.0-beta.6
+# Public beta testing — 0.3.0-beta.7
 
 This independent VK3BQ integration is experimental. The primary test case is a running radiosonde_auto_rx receiver and a Home Assistant instance; Horus, ADS-B and a combined map are optional. Do not change your existing decoder installation or expose a receiver to the internet.
 
@@ -10,8 +10,12 @@ For HA 2026.11 and newer, including 2026.12, try Settings > Marketplace > Add fr
 2. [Download the main branch ZIP](https://github.com/vk3bq/ha-radiosonde/archive/refs/heads/main.zip), extract it and copy only the `custom_components/balloon_tracker` directory to `/config/custom_components/balloon_tracker` (or your equivalent configuration directory). Verify manifest.json is inside that directory.
 3. Restart Home Assistant. Go to Settings > Devices & services > Add integration > Balloon Tracker by VK3BQ.
 4. Choose **Radiosonde Auto-RX**. Enter your actual local receiver web URL (for example http://autorx.local:5000). Both read-only endpoints should be reachable from HA. No active sonde is required.
-5. Inspect the new device and sensor values. Idle should be zero active sondes, not a connection error. For a geographic map install Map Feed Card separately; add a manual card using the actual map sensor entity ID (see README). A native markdown table is also provided.
+5. Inspect the new device and sensor values. Idle should be zero Live sondes, not a connection error; the map may still show last-heard archived sondes. For a geographic map install Map Feed Card separately; add a manual card using the actual map sensor entity ID (see README). A native markdown table is also provided.
 6. Optional: add another config entry for Horus, ADS-B or Combined map. Check aircraft discovery only if you want it. Horus uses a UDP socket; don't bind an existing listener's port.
+
+## Six-hour map archive (optional)
+
+Set the existing `archive_age = 360` (minutes) in Auto-RX `station.cfg` and restart the receiver to make six hours of data available. The integration does not change the receiver configuration. Check that last-heard markers are labelled after five minutes and disappear after six hours or earlier if the receiver removes the archive. Test the combined map and optional `dashboard-autorx-history.yaml` as well. Thanks Thierry (F4NFR) for the feedback.
 
 ## What to report
 
@@ -29,4 +33,4 @@ Delete only the beta's config entries in Devices & services, remove its folder, 
 
 ## Status
 
-Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
+Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6; beta.7 requires fresh validation. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
