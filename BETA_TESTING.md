@@ -1,4 +1,4 @@
-# Public beta testing — 0.3.0-beta.7
+# Public beta testing — 0.3.0-beta.8
 
 This independent VK3BQ integration is experimental. The primary test case is a running radiosonde_auto_rx receiver and a Home Assistant instance; Horus, ADS-B and a combined map are optional. Do not change your existing decoder installation or expose a receiver to the internet.
 
@@ -13,9 +13,9 @@ For HA 2026.11 and newer, including 2026.12, try Settings > Marketplace > Add fr
 5. Inspect the new device and sensor values. Idle should be zero Live sondes, not a connection error; the map may still show last-heard archived sondes. For a geographic map install Map Feed Card separately; add a manual card using the actual map sensor entity ID (see README). A native markdown table is also provided.
 6. Optional: add another config entry for Horus, ADS-B or Combined map. Check aircraft discovery only if you want it. Horus uses a UDP socket; don't bind an existing listener's port.
 
-## Six-hour map archive (optional)
+## Historical reception
 
-Set the existing `archive_age = 360` (minutes) in Auto-RX `station.cfg` and restart the receiver to make six hours of data available. The integration does not change the receiver configuration. Check that last-heard markers are labelled after five minutes and disappear after six hours or earlier if the receiver removes the archive. Test the combined map and optional `dashboard-autorx-history.yaml` as well. Thanks Thierry (F4NFR) for the feedback.
+Auto-RX and Horus retain last-heard markers for 24 hours, including saved summary positions after HA restart, and expose seven-day history lists. Check that the live counters expire after five and 30 minutes respectively, archived markers are labelled, and aircraft still expire normally. The optional `archive_age = 360` receiver setting provides up to six hours of Auto-RX trails, not a requirement for the 24-hour summary map. Horus trails are bounded and memory-only. Test `dashboard-balloon-history.yaml` and `dashboard-autorx-history.yaml` with actual entity IDs, including an idle receiver and a restart. Thanks Thierry (F4NFR) for the feedback.
 
 ## What to report
 
@@ -33,4 +33,4 @@ Delete only the beta's config entries in Devices & services, remove its folder, 
 
 ## Status
 
-Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6; beta.7 requires fresh validation. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
+Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6; beta.7 passed the validation workflow; beta.8 requires fresh validation. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
