@@ -42,7 +42,20 @@ class TelemetryTests(unittest.TestCase):
         result = convert({'TEST':record},NOW)
         self.assertEqual(result['count'],1)
         self.assertEqual(len(result['attributes']['geojson']['features']),2)
-        self.assertEqual(convert({'TEST':record},NOW+301)['count'],0)
+        self.assertEqual(len(convert({'TEST':record},NOW+300)['active']),1)
+        archived = convert({'TEST':record},NOW+301)
+        self.assertEqual(archived['count'],1)
+        self.assertEqual(archived['active'],[])
+        self.assertEqual(archived['attributes']['active_count'],0)
+        self.assertIn('archived',archived['attributes']['geojson']['features'][0]['properties']['subtitle'])
+        self.assertEqual(convert({'TEST':record},NOW+21600)['count'],1)
+        self.assertEqual(convert({'TEST':record},NOW+21601)['count'],0)
+    def test_autorx_track_limit(self):
+        record = {'timestamp':NOW,'latest_telem':{'lat':11,'lon':21},'path':[[10+i/10000,20,500] for i in range(600)]}
+        result = convert({'TEST':record},NOW)
+        path = result['attributes']['geojson']['features'][1]['geometry']['coordinates']
+        self.assertEqual(len(path),600)
+        self.assertEqual(path[-1],[21,11])
     def test_archive(self):
         h=FlightHistory('horus', (10,20)); h.observe('TEST',NOW,[20,10],500,5)
         h.observe('TEST',NOW+1,[21,10],1000,2)
