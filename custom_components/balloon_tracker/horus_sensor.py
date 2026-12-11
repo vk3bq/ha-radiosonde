@@ -5,7 +5,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from .const import DOMAIN
 
 SENSORS = [
-    ("active", "Balloon map", None), ("total", "Packets since integration load", None),
+    ("active", "Balloon map", None), ("live_count", "Live balloons", None), ("total", "Packets since integration load", None),
     ("last_packet", "Last packet", None), ("latest_callsign", "Latest callsign", None),
     ("altitude", "Altitude", "m"), ("snr", "SNR", "dB"), ("frequency", "Frequency", "MHz"),
     ("speed", "Ground speed", "km/h"), ("ascent_rate", "Vertical speed", "m/s"),
@@ -20,7 +20,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class HorusSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"geojson", "updated", "legend", "map_feed_version", "feed_type", "attribution", "flights", "list"})
+    _unrecorded_attributes = frozenset({"geojson", "updated", "legend", "map_feed_version", "feed_type", "attribution", "flights", "list", "active_count"})
 
     def __init__(self, coordinator, entry, key, name, unit):
         super().__init__(coordinator)
@@ -41,7 +41,11 @@ class HorusSensor(CoordinatorEntity, SensorEntity):
             return len(data["history"])
         if self.key == "last_packet":
             return datetime.fromisoformat(data["last_packet"]) if data["last_packet"] else None
-        if self.key in ("active", "total", "latest_callsign"):
+        if self.key == "active":
+            return data["visible_count"]
+        if self.key == "live_count":
+            return data["active"]
+        if self.key in ("total", "latest_callsign"):
             return data[self.key]
         return data["latest"].get(self.key)
 
