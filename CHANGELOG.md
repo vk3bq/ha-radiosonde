@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0-beta.8
+- Auto-RX and Horus retain last-heard positions on the map for 24 hours; saved summaries restore markers after restart without storing raw telemetry or full trails. Aircraft and other external feeds retain previous expiry policies.
+- Seven-day rolling reception lists for both balloon types, bounded by the existing 250-record per-entry archive; no storage migration or increased disk retention.
+- Horus retains at most 360 in-memory trail points per payload, sampled at most every 15 seconds plus the latest endpoint; live reception still expires after 30 minutes. Auto-RX live reception still expires after five minutes.
+- Optional combined native weekly history card, with date/time, observed maxima and Maidenhead locator; thanks Thierry (F4NFR) for the original feedback and dashboard inspiration.
+- Regression tests cover restart, weekend history, expiry boundaries, bounded trails and unchanged aircraft behaviour. Live HA/card testing remains required.
+
 ## 0.3.0-beta.7
 - Auto-RX last-heard map positions and tracks remain visible for up to six hours when available from the receiver; live telemetry still expires after five minutes. Thanks Thierry (F4NFR) for the suggestion and beta feedback.
 - Combined map respects the six-hour Auto-RX window without changing Horus or aircraft expiry. Archived markers are labelled and dimmed; a separate Live sondes sensor reports fresh receptions.
