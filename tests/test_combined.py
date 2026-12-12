@@ -42,6 +42,17 @@ class CombinedTests(unittest.TestCase):
                  source("sensor.stale", point("aircraft:abc123", "air.other", NOW-121)),
                  source("sensor.stale_balloon", point("sonde:1", "air.balloon", NOW-1801))]
         self.assertEqual(combine(feeds, NOW, True)["count"], 0)
+    def test_autorx_archive_window(self):
+        feeds = [source("sensor.wx", point("sonde:1", "air.balloon", NOW-86400), track("sonde:1"),
+                        attribution="local Radiosonde Auto-RX"),
+                 source("sensor.old", point("sonde:2", "air.balloon", NOW-86401),
+                        attribution="local Radiosonde Auto-RX"),
+                 source("sensor.horus", point("horus:TEST", "air.balloon", NOW-86400), attribution="local Horus reception"),
+                 source("sensor.horus_old", point("horus:OLD", "air.balloon", NOW-86401), attribution="local Horus reception"),
+                 source("sensor.plane", point("aircraft:abc123","air.light",NOW-121))]
+        result = combine(feeds, NOW, True)
+        self.assertEqual(result["count"], 2)
+        self.assertEqual(len(result["attributes"]["geojson"]["features"]),3)
     def test_strip_actions(self):
         result = combine([source("sensor.air", point("aircraft:abc123", "air.other", detail_action={"action":"call-service"}))], NOW, True)
         self.assertNotIn("detail_action", result["attributes"]["geojson"]["features"][0]["properties"])

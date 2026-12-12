@@ -6,12 +6,12 @@ from .validation import valid_number
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data[DOMAIN][entry.entry_id]
-    specs = [('map','Radiosonde map',None,None),('task','Receiver task',None,None),('decoders','Active decoders',None,None),('latest','Latest sonde',None,None),('alt','Latest altitude','m','alt'),('temp','Latest temperature','°C','temp'),('humidity','Latest humidity','%','humidity'),('pressure','Latest pressure','hPa','pressure'),('snr','Latest SNR','dB','snr'),('vel_v','Latest vertical speed','m/s','vel_v'),('freq','Latest frequency',None,'freq'),('history','Flight archive',None,None)]
+    specs = [('map','Radiosonde map',None,None),('active_count','Live sondes',None,None),('task','Receiver task',None,None),('decoders','Active decoders',None,None),('latest','Latest sonde',None,None),('alt','Latest altitude','m','alt'),('temp','Latest temperature','°C','temp'),('humidity','Latest humidity','%','humidity'),('pressure','Latest pressure','hPa','pressure'),('snr','Latest SNR','dB','snr'),('vel_v','Latest vertical speed','m/s','vel_v'),('freq','Latest frequency',None,'freq'),('history','Flight archive',None,None)]
     async_add_entities([AutoRXSensor(coordinator,entry,*s) for s in specs])
 
 class AutoRXSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"geojson","updated","legend","map_feed_version","feed_type","attribution","list","flights"})
+    _unrecorded_attributes = frozenset({"geojson","updated","legend","map_feed_version","feed_type","attribution","list","flights","active_count"})
     def __init__(self, coordinator, entry, key, name, unit, field):
         super().__init__(coordinator)
         self.key, self.field = key, field
@@ -26,6 +26,7 @@ class AutoRXSensor(CoordinatorEntity, SensorEntity):
     def native_value(self):
         d = self.coordinator.data
         if self.key == 'map': return d['count']
+        if self.key == 'active_count': return len(d['active'])
         if self.key == 'history': return len(d['history'])
         if self.key == 'task':
             return ('; '.join(str(v.get('task','Unknown')) for v in d['tasks'].values() if isinstance(v,dict)) or 'No SDR tasks')[:250]

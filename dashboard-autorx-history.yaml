@@ -1,0 +1,27 @@
+# Optional native HA markdown card; replace the sensor ID with yours.
+# Inspired by Thierry (F4NFR). No additional frontend dependencies.
+type: markdown
+title: Radiosonde reception — last 7 days
+content: |-
+  {% set flights = state_attr('sensor.auto_rx_flight_archive', 'flights') or [] %}
+  {% set ns = namespace(rows=[], best=none) %}
+  {% for f in flights %}
+    {% if as_timestamp(f.last_received, 0) >= as_timestamp(now()) - 604800 %}
+      {% set ns.rows = ns.rows + [f] %}
+      {% if f.max_range_km is number and (ns.best is none or f.max_range_km > ns.best.max_range_km) %}
+        {% set ns.best = f %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  **{{ ns.rows | count }} sondes heard**{% if ns.best is not none %} · Best observed range: {{ ns.best.max_range_km | round(0) | int }} km ({{ ns.best.identity | e }}){% endif %}
+
+  {% if ns.rows %}
+  | Sonde | First → last (local) | Min | Alt km | Range km | SNR dB | Locator |
+  | :-- | :-- | --: | --: | --: | --: | :-- |
+  {% for f in ns.rows -%}
+  | [{{ f.identity | e | replace('|', '&#124;') }}](https://sondehub.org/{{ f.identity | urlencode }}) | {{ as_local(as_datetime(f.first_received)).strftime('%d %H:%M') }} → {{ as_local(as_datetime(f.last_received)).strftime('%d %H:%M') }} | {{ f.span_minutes | round(0) | int }} | {{ (f.max_altitude_m / 1000) | round(1) if f.max_altitude_m is number else '—' }} | {{ f.max_range_km | round(0) | int if f.max_range_km is number else '—' }} | {{ f.max_snr_db | round(1) if f.max_snr_db is number else '—' }} | {{ f.last_locator or '—' }} |
+  {% endfor %}
+  {% else %}
+  No radiosondes heard in the last 7 days.
+  {% endif %}
+  *Statistics are observed over the recorded flight, not just the last 7 days.*
