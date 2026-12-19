@@ -12,14 +12,14 @@ class AutoRXMQTT(unittest.TestCase):
     def setUp(self):
         self.feed = PushFeed()
 
-    def send(self, offset=0, topic="sonde/A123", retained=False, **fields):
+    def send(self, offset=0, topic="sonde/A123", retained=False, now=NOW, **fields):
         stamp = datetime.fromtimestamp(NOW+offset, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
         data = dict(software_name="radiosonde_auto_rx", software_version="1.9.1",
                     uploader_callsign="TEST", serial="A123", type="RS41",
                     time_received=stamp, frame=20, frequency=402.5,
                     lat=10, lon=20, alt=1000, snr=17)
         data.update(fields)
-        return self.feed.receive("TEST", topic, json.dumps(data), retained, NOW)
+        return self.feed.receive("TEST", topic, json.dumps(data), retained, now)
 
     def test_map(self):
         self.assertTrue(self.send())
@@ -60,7 +60,7 @@ class AutoRXMQTT(unittest.TestCase):
             self.assertTrue(self.send(topic=f"sonde/{serial}", serial=serial))
         self.assertEqual(len(self.feed.latest), 32)
         self.assertFalse(self.send(topic="sonde/EXTRA", serial="EXTRA"))
-        self.assertTrue(self.send(offset=301, topic="sonde/NEW", serial="NEW"))
+        self.assertTrue(self.send(offset=301, now=NOW+301, topic="sonde/NEW", serial="NEW"))
         self.assertEqual(list(self.feed.latest), ["NEW"])
 
     def test_http_catches_up(self):
