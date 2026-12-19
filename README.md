@@ -1,10 +1,21 @@
 # Balloon Tracker by VK3BQ
 
-**Public testing beta 0.3.0-beta.8 — experimental; not an official Project Horus integration or an approved HACS default listing.**
+**Public testing beta 0.3.0-beta.9 — experimental; not an official Project Horus integration or an approved HACS default listing.**
 
 **Beta testers wanted:** start with [testing instructions](BETA_TESTING.md). Auto-RX-only stations are especially welcome.
 
 A Home Assistant integration primarily for local weather radiosonde tracking with radiosonde_auto_rx. Horus amateur high-altitude balloon reception and local ADS-B aircraft tracking are optional extensions. All three receiver types are independently configurable; none requires another. No cloud upload, SDR control or household-specific dependencies.
+
+## Auto-RX 1.9.1 MQTT support
+
+Beta 9 adds live MQTT updates to existing Auto-RX maps and sensors. Keep your current dashboard, receiver URL and local HTTP access. HTTP still supplies task status and tracks every 15 seconds. No extra broker login is stored here.
+
+1. Connect Home Assistant's MQTT integration to the same broker as Auto-RX. Use a trusted broker with publish access limited to your receivers.
+2. In Auto-RX 1.9.1 enable MQTT, use a unique uploader callsign and keep the default topic prefix `sonde/`. Restart Auto-RX after changing its settings.
+3. Update Balloon Tracker through Marketplace and restart HA Core. Reload the Auto-RX entry if you later change MQTT settings or callsign.
+4. Look for **Telemetry source**. **HTTP** means polling alone. **HTTP (MQTT listening)** means the subscription is registered, not proof of an active broker connection. **MQTT + HTTP** means a matching fresh frame arrived within the last minute.
+
+The integration reads the callsign and MQTT enable flag from the local receiver at setup. The default subscription is `sonde/+`. Custom prefixes are not supported in this beta. Retained messages, mismatched callsigns and stale frames are ignored. Map updates are grouped over three seconds. HTTP remains required and continues to work without MQTT. No raw MQTT payloads are added to HA storage. Normal entity changes may be recorded. No flight history migration is required.
 
 ## Example dashboard screenshots
 
@@ -34,7 +45,7 @@ Start with one receiver entry. Add other entries whenever you want; the integrat
 
 ## Features
 
-- Radiosonde Auto-RX 1.9.0: local HTTP polling of `/get_telemetry_archive` and `/get_task_list` every 15 seconds.
+- Radiosonde Auto-RX 1.9.0 and 1.9.1: local HTTP polling of `/get_telemetry_archive` and `/get_task_list` every 15 seconds.
 - Horus: read-only IPv4 UDP `PAYLOAD_SUMMARY` reception, filtered by sender IP (default port 55672).
 - Multiple payloads, colour-coded markers and recent tracks, optional telemetry, horizontal range from HA home, and bounded local reception summaries (250 records / 365 days per entry; rolling seven-day list).
 - Map Feed v1 sensor output; optional Map Feed Card and optional auto-entities can combine compatible aircraft feeds without requiring any aircraft integration. No automatic network scanning. Optional local ADS-B support reads standard aircraft.json directly, without a separate aircraft integration.

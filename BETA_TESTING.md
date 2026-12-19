@@ -1,4 +1,6 @@
-# Public beta testing — 0.3.0-beta.8
+# Public beta testing — 0.3.0-beta.9
+
+For Auto-RX 1.9.1 MQTT support, verify Telemetry source changes from HTTP (MQTT listening) to MQTT + HTTP on a real frame. Check one marker per serial and continued HTTP task updates. Verify HTTP-only stations still work.
 
 This independent VK3BQ integration is experimental. The primary test case is a running radiosonde_auto_rx receiver and a Home Assistant instance; Horus, ADS-B and a combined map are optional. Do not change your existing decoder installation or expose a receiver to the internet.
 
@@ -33,4 +35,4 @@ Delete only the beta's config entries in Devices & services, remove its folder, 
 
 ## Status
 
-Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6; beta.7 passed the validation workflow; beta.8 requires fresh validation. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.
+Synthetic regression tests (22/22), Hassfest and HACS repository validation (10/10) passed for beta.6; beta.7 passed the validation workflow; beta.9 requires fresh validation. Example screenshots are from the development station, not a verified public-beta installation. Actual HA runtime, receiver interoperability, mapping and Marketplace/HACS installation need independent verification. Not an approved HACS default listing. No tagged GitHub release is required for the manual ZIP test.

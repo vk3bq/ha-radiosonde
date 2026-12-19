@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-beta.9
+- Add Auto-RX 1.9.1 MQTT support for live weather balloon positions and telemetry alongside HTTP polling.
+- Match station callsigns, suppress duplicate and retained frames, preserve tracks and existing entity IDs, and add a Telemetry source sensor.
+- Keep the current dashboard and rolling archive. No changes required for HTTP-only stations.
+
 ## 0.3.0-beta.8
 - Auto-RX and Horus retain last-heard positions on the map for 24 hours; saved summaries restore markers after restart without storing raw telemetry or full trails. Aircraft and other external feeds retain previous expiry policies.
 - Seven-day rolling reception lists for both balloon types, bounded by the existing 250-record per-entry archive; no storage migration or increased disk retention.
