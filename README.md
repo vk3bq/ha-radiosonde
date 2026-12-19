@@ -1,6 +1,6 @@
 # Balloon Tracker by VK3BQ
 
-**Public testing beta 0.3.0-beta.9 — experimental; not an official Project Horus integration or an approved HACS default listing.**
+**Public testing beta 0.3.0-beta.10 — experimental; not an official Project Horus integration or an approved HACS default listing.**
 
 **Beta testers wanted:** start with [testing instructions](BETA_TESTING.md). Auto-RX-only stations are especially welcome.
 
@@ -8,7 +8,9 @@ A Home Assistant integration primarily for local weather radiosonde tracking wit
 
 ## Auto-RX 1.9.1 MQTT support
 
-Beta 9 adds live MQTT updates to existing Auto-RX maps and sensors. Keep your current dashboard, receiver URL and local HTTP access. HTTP still supplies task status and tracks every 15 seconds. No extra broker login is stored here.
+Beta 10 fixes an edge case where expired MQTT cache entries could block new sondes during an HTTP polling outage. MQTT cache entries are now reclaimed on message reception as well as during normal HTTP merges. No receiver configuration changes are required.
+
+Beta 9 introduced live MQTT updates to existing Auto-RX maps and sensors. Keep your current dashboard, receiver URL and local HTTP access. HTTP still supplies task status and tracks every 15 seconds. No extra broker login is stored here.
 
 1. Connect Home Assistant's MQTT integration to the same broker as Auto-RX. Use a trusted broker with publish access limited to your receivers.
 2. In Auto-RX 1.9.1 enable MQTT, use a unique uploader callsign and keep the default topic prefix `sonde/`. Restart Auto-RX after changing its settings.
