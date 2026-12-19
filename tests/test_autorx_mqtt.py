@@ -53,6 +53,16 @@ class AutoRXMQTT(unittest.TestCase):
         self.assertEqual(self.feed.merge(archive,NOW+301),archive)
         self.assertFalse(self.feed.latest)
 
+    def test_cache_reclaims_expired_sondes_without_http_poll(self):
+        # The 32-slot cache must not block new sondes after earlier flights expire.
+        for index in range(32):
+            serial = f"R{index}"
+            self.assertTrue(self.send(topic=f"sonde/{serial}", serial=serial))
+        self.assertEqual(len(self.feed.latest), 32)
+        self.assertFalse(self.send(topic="sonde/EXTRA", serial="EXTRA"))
+        self.assertTrue(self.send(offset=301, topic="sonde/NEW", serial="NEW"))
+        self.assertEqual(list(self.feed.latest), ["NEW"])
+
     def test_http_catches_up(self):
         self.send()
         for ts,frame in [(NOW-1,20),(NOW+1,21)]:
