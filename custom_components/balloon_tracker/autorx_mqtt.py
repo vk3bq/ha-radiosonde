@@ -36,6 +36,11 @@ class PushFeed:
                 return False
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError, RecursionError):
             return False
+        # Expire entries before enforcing the bounded cache. An idle receiver
+        # may not call merge() for a while if HTTP polling is unavailable.
+        for key, packet in list(self.latest.items()):
+            if now - packet["timestamp"] > LIVE_AGE:
+                del self.latest[key]
         old = self.latest.get(serial)
         if old and (ts <= old["timestamp"] or frame == old["latest_telem"]["frame"]):
             return False
