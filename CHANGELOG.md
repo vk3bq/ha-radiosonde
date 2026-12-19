@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-beta.10
+- Reclaim expired MQTT sonde cache entries on new packet reception, even if HTTP polling has failed; prevents the bounded 32-sonde cache from rejecting new flights after earlier entries expire.
+- Add regression test covering full cache, expiry, and acceptance of a new sonde without an intervening HTTP merge.
+- No changes to MQTT topics, receiver configuration, entity IDs, or persisted flight history.
+
 ## 0.3.0-beta.9
 - Add Auto-RX 1.9.1 MQTT support for live weather balloon positions and telemetry alongside HTTP polling.
 - Match station callsigns, suppress duplicate and retained frames, preserve tracks and existing entity IDs, and add a Telemetry source sensor.
