@@ -1,6 +1,6 @@
 # Balloon Tracker by VK3BQ
 
-**Public testing beta 0.3.0-beta.10 — experimental; not an official Project Horus integration or an approved HACS default listing.**
+**Public testing beta 0.3.0-beta.11 — experimental; not an official Project Horus integration or an approved HACS default listing.**
 
 **Beta testers wanted:** start with [testing instructions](BETA_TESTING.md). Auto-RX-only stations are especially welcome.
 
@@ -17,7 +17,7 @@ Beta 9 introduced live MQTT updates to existing Auto-RX maps and sensors. Keep y
 3. Update Balloon Tracker through Marketplace and restart HA Core. Reload the Auto-RX entry if you later change MQTT settings or callsign.
 4. Look for **Telemetry source**. **HTTP** means polling alone. **HTTP (MQTT listening)** means the subscription is registered, not proof of an active broker connection. **MQTT + HTTP** means a matching fresh frame arrived within the last minute.
 
-The integration reads the callsign and MQTT enable flag from the local receiver at setup. The default subscription is `sonde/+`. Custom prefixes are not supported in this beta. Retained messages, mismatched callsigns and stale frames are ignored. Map updates are grouped over three seconds. HTTP remains required and continues to work without MQTT. No raw MQTT payloads are added to HA storage. Normal entity changes may be recorded. No flight history migration is required.
+The integration reads the callsign and MQTT enable flag from the local receiver at setup. The default subscription is `sonde/+`. Custom prefixes are not supported in this beta. Retained messages, mismatched callsigns and stale frames are ignored. MQTT updates are grouped over three seconds. Map publication normally waits at least nine seconds between updates. HTTP remains required and continues to work without MQTT. No raw MQTT payloads are added to HA storage. Normal entity changes may be recorded. No flight history migration is required.
 
 ## Example dashboard screenshots
 
@@ -94,3 +94,25 @@ The previous `vk3bq_autorx` and `vk3bq_horus` local integrations and their archi
 ## Testing and support
 
 Pure Python telemetry tests and syntax validation are provided; real HA setup/unload, actual UDP reception, ADS-B/Auto-RX HTTP schema compatibility, optional card rendering and HACS installation must be checked before a stable release. Automated Python tests (22/22), Hassfest and HACS repository validation (10/10) passed on beta.6; beta.7 also passed the validation workflow. Beta.8 adds weekly history, restart and expiry regression tests; fresh CI and broader live HA validation are required. On 12 December 2026, the development station confirmed Marketplace update, all four hubs loading, live Auto-RX and ADS-B data and a combined map count matching the two feeds. Horus setup loaded but live UDP reception and long-duration retention remain unverified. Local dashboard and automation references were updated separately; no integration code or version change was needed. Report issues with anonymised example packets and versions; do not post receiver URLs, coordinates, or private logs. See [acknowledgements](ACKNOWLEDGEMENTS.md) for upstream credits and [changelog](CHANGELOG.md) for status.
+
+### Auto-RX reception diagnostics (beta.11)
+
+HTTP health tracks polling. MQTT telemetry health reflects validated station frames.
+The last delivery delay includes clock skew. Rate counts accepted frames over 60 seconds
+and age becomes unknown after five minutes. Session counters on MQTT telemetry health
+reset on integration reload. Reconnects count sampled disconnected-to-connected transitions
+when HA exposes broker status. Short disconnects can be missed. A fallback is a
+60-second lapse after fresh MQTT while a sonde is still active. RF loss can also cause this.
+After initial setup, fresh MQTT can sustain telemetry through HTTP outages.
+
+Flight archive includes HA-local timestamps, first observed altitude and SNR when
+available, and RS41 MQTT coverage over the first to last accepted frame numbers.
+This includes RF and downtime gaps and excludes unseen flight ends. Older records
+cannot recover missing first samples. Probable burst estimates the observed peak
+after three falling samples at least 100 m below a peak above 5 km.
+Raw HTTP tracks remain at the receiver. The displayed path favours recent motion
+and retains endpoints, with peaks computed before simplification.
+
+Optional receiver monitoring uses HA Derivative helpers on cumulative ADC overload,
+UDP receive and socket buffer counters. Use a five-minute window, per-minute units
+and a one-minute maximum subinterval. Treat negative spikes as possible counter resets.

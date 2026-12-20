@@ -88,6 +88,19 @@ class FlightHistory:
             record['color'] = next((c for c in choices if c not in used), choices[0])
             self.dirty = True
         before = dict(record)
+        if self.kind == "weather" and ts == record["first_ts"]:
+            for key, value in (("first_altitude_m", altitude), ("first_snr_db", snr)):
+                if finite(value) is not None:
+                    record.setdefault(key, round(float(value), 2))
+        if self.kind == "weather" and ts > record["last_ts"] and finite(altitude) is not None:
+            peak = record.get("max_altitude_m") or 0
+            previous = record.get("last_altitude_m")
+            if altitude >= peak:
+                record["peak_time_utc"] = iso(ts)
+            falling = previous is not None and altitude < previous and peak-altitude >= 100
+            record["_drops"] = min(3, record.get("_drops", 0)+1) if falling else 0
+            if record["_drops"] == 3 and peak >= 5000 and record.get("peak_time_utc"):
+                record.setdefault("probable_burst_utc", record["peak_time_utc"])
         if ts >= record['last_ts']:
             record.update(last_ts=ts,last_position=list(coords),last_altitude_m=finite(altitude))
         for key, vals in [('max_altitude_m',(altitude,peak_alt)),('max_range_km',(range_km(self.home,coords),peak_range)),('max_snr_db',(snr,))]:
@@ -102,7 +115,7 @@ class FlightHistory:
         for r in reversed(self.records):
             if now-r['last_ts'] > LIST_AGE:
                 continue
-            out={k:v for k,v in r.items() if k not in ('first_ts','last_ts')}
+            out={k:v for k,v in r.items() if not k.startswith('_') and k not in ('first_ts','last_ts')}
             out['last_locator']=maidenhead(r.get('last_position'))
             out['first_received']=iso(r['first_ts'])
             out['last_received']=iso(r['last_ts'])

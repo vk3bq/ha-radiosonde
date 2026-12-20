@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-beta.11
+
+Auto-RX transport diagnostics, MQTT continuity during HTTP failures, RS41 frame coverage, first observations, local times, probable burst and bounded worker-prepared tracks. See README for measurement limits.
+
 ## 0.3.0-beta.10
 - Reclaim expired MQTT sonde cache entries on new packet reception, even if HTTP polling has failed; prevents the bounded 32-sonde cache from rejecting new flights after earlier entries expire.
 - Add regression test covering full cache, expiry, and acceptance of a new sonde without an intervening HTTP merge.

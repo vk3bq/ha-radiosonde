@@ -3,6 +3,7 @@ from datetime import datetime
 import json
 import re
 
+from .quality import Quality
 from .feed import LIVE_AGE, number, position
 from .validation import valid_number
 
@@ -10,6 +11,7 @@ from .validation import valid_number
 class PushFeed:
     def __init__(self):
         self.latest = {}
+        self.quality = Quality()
         self.last_received = None
 
     def receive(self, station, topic, payload, retained, now):
@@ -42,7 +44,12 @@ class PushFeed:
             if now - packet["timestamp"] > LIVE_AGE:
                 del self.latest[key]
         old = self.latest.get(serial)
-        if old and (ts <= old["timestamp"] or frame == old["latest_telem"]["frame"]):
+        if old and frame == old["latest_telem"]["frame"]:
+            self.quality.duplicates += 1
+            return False
+        if old and (ts <= old["timestamp"] or
+                    (str(data.get("type")).startswith("RS41") and frame < old["latest_telem"]["frame"])):
+            self.quality.reordered += 1
             return False
         if len(self.latest) >= 32 and not old:
             return False
@@ -56,6 +63,7 @@ class PushFeed:
             t["freq"] = f"{freq:.3f} MHz"
         self.latest[serial] = {"timestamp": ts, "latest_telem": t}
         self.last_received = now
+        self.quality.accept(now, ts)
         return True
 
     def merge(self, archive, now):

@@ -1,5 +1,6 @@
 """Convert Auto-RX 1.9.0 local telemetry to map-feed format 1."""
 import math
+from typing import NamedTuple
 from datetime import datetime, timezone
 from .validation import valid_number
 from .flight_history import FlightHistory, add_stats, range_km, append_archived_points
@@ -46,17 +47,10 @@ def convert(archive, now, history=None):
             continue
         ident = 'sonde:' + str(serial)
         if len(str(serial)) > 100: continue
-        raw = record.get('path')
-        peak_alt = None
-        peak_range = None
-        if isinstance(raw,list):
-            for point in raw:
-                if isinstance(point,(list,tuple)) and len(point)>=3:
-                    pt=position(point[0],point[1]); a=valid_number('alt',point[2])
-                    if pt is None: continue
-                    if a is not None and -500 <= a <= 100000: peak_alt=max(a,peak_alt) if peak_alt is not None else a
-                    dist=range_km(history.home,pt)
-                    if dist is not None: peak_range=max(dist,peak_range) if peak_range is not None else dist
+        prepared = record.get("_prepared")
+        if not isinstance(prepared, Prepared):
+            prepared = prepare_path(record.get("path"), history.home)
+        peak_alt, peak_range, path = prepared
         alt=valid_number('alt',t.get('alt')); snr=valid_number('snr',t.get('snr'))
         summary=history.observe(str(serial),ts,pos,alt if alt is not None and -500<=alt<=100000 else None,snr if snr is not None and snr>-999 else None,peak_alt,peak_range,used)
         color=summary['color']; used.add(color); legend.append({'color':color,'label':'WX '+str(serial)})
@@ -84,17 +78,8 @@ def convert(archive, now, history=None):
         if speed is not None and speed >= 0:
             props['speed_kmh'] = round(speed*3.6,1)
         features.append({'type':'Feature','id':ident,'geometry':{'type':'Point','coordinates':pos},'properties':props})
-        path = []
-        raw = record.get('path')
-        if isinstance(raw,list):
-            stride = max(1, math.ceil(len(raw)/MAX_POINTS))
-            for p in raw[::stride]:
-                if isinstance(p,(list,tuple)) and len(p)>=2:
-                    pt = position(p[0],p[1])
-                    if pt is not None:
-                        path.append(pt)
-            if path and path[-1] != pos:
-                path = (path + [pos])[-MAX_POINTS:]
+        if path and path[-1] != pos:
+            path = path[:MAX_POINTS-1] + [pos]
         if len(path) >= 2:
             features.append({'type':'Feature','id':ident+':track','geometry':{'type':'LineString','coordinates':path},'properties':{'name':str(serial)+' track','kind':'air.balloon','point':ident,'color':color}})
         seen.add(ident)
@@ -103,3 +88,41 @@ def convert(archive, now, history=None):
     append_archived_points(history, now, features, legend, seen, 'sonde:', 'WX ')
     active.sort(key=lambda x:x[0], reverse=True)
     return {'count':len(legend),'active':active,'history':history.summary(now),'attributes':{'map_feed_version':1,'feed_type':'air','attribution':'local Radiosonde Auto-RX','active_count':len(active),'updated':iso(now),'legend':legend,'list':{'count':'radiosondes','count_one':'radiosonde','sort':[{'key':'altitude','label':'Altitude','property':'altitude_m','order':'desc'},{'key':'recent','label':'Most recent','property':'updated','order':'desc'}]},'geojson':{'type':'FeatureCollection','features':features}}}
+
+
+class Prepared(NamedTuple):
+    altitude: float | None
+    distance: float | None
+    path: list
+
+
+def prepare_path(raw, home, limit=MAX_POINTS):
+    altitude = distance = None
+    points = []
+    if isinstance(raw, list):
+        for row in raw:
+            if not isinstance(row, (list, tuple)) or len(row) < 2:
+                continue
+            pt = position(*row[:2])
+            if pt is None:
+                continue
+            points.append(pt)
+            if len(row) >= 3:
+                a = valid_number('alt', row[2])
+                if a is not None:
+                    altitude = a if altitude is None else max(altitude, a)
+                d = range_km(home, pt)
+                if d is not None:
+                    distance = d if distance is None else max(distance, d)
+    if len(points) > limit:
+        # Preserve endpoints and allocate a quarter of the budget to recent motion.
+        tail = limit // 4
+        n = limit - tail
+        points = [points[round(i*(len(points)-tail-1)/(n-1))] for i in range(n)] + points[-tail:]
+    return Prepared(altitude, distance, points)
+
+
+def prepare_archive(archive, home):
+    # Called once per HTTP response on a worker. Never mutate the source.
+    return {k: dict(v, _prepared=prepare_path(v.get("path"), home, 180))
+            for k, v in archive.items() if isinstance(v, dict)}

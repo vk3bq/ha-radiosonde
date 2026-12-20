@@ -8,6 +8,13 @@ async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data[DOMAIN][entry.entry_id]
     specs = [('map','Radiosonde map',None,None),('active_count','Live sondes',None,None),('task','Receiver task',None,None),('decoders','Active decoders',None,None),('latest','Latest sonde',None,None),('alt','Latest altitude','m','alt'),('temp','Latest temperature','°C','temp'),('humidity','Latest humidity','%','humidity'),('pressure','Latest pressure','hPa','pressure'),('snr','Latest SNR','dB','snr'),('vel_v','Latest vertical speed','m/s','vel_v'),('freq','Latest frequency',None,'freq'),('history','Flight archive',None,None)]
     specs.append(("transport", "Telemetry source", None, None))
+    specs.extend([
+        ("http_status", "HTTP health", None, None),
+        ("mqtt_status", "MQTT telemetry health", None, None),
+        ("mqtt_rate", "MQTT accepted per minute", None, None),
+        ("mqtt_age", "MQTT last frame age", "s", None),
+        ("latency_ms", "MQTT last delivery delay", "ms", None),
+    ])
     async_add_entities([AutoRXSensor(coordinator,entry,*s) for s in specs])
 
 class AutoRXSensor(CoordinatorEntity, SensorEntity):
@@ -26,6 +33,8 @@ class AutoRXSensor(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self):
         d = self.coordinator.data
+        if self.key in d["quality"]: return d["quality"][self.key]
+        if self.key in ("task", "decoders") and d["quality"]["http_status"] != "ok": return None
         if self.key == "transport": return d["transport"]
         if self.key == 'map': return d['count']
         if self.key == 'active_count': return len(d['active'])
@@ -42,6 +51,9 @@ class AutoRXSensor(CoordinatorEntity, SensorEntity):
         return round(n,2)
     @property
     def extra_state_attributes(self):
+        if self.key == "mqtt_status":
+            return {k: v for k, v in self.coordinator.data["quality"].items()
+                    if k in ("duplicates", "reordered", "accepted", "fallback_events", "feed_resumptions", "broker_connected", "observed_reconnects")}
         if self.key == 'history': return {'flights':self.coordinator.data['history']}
         return self.coordinator.data['attributes'] if self.key == 'map' else None
     @property
